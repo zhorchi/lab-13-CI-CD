@@ -10,7 +10,7 @@ spec:
     successCondition: len(result) == 1 && result[0] <= 0.01
     provider:
       prometheus:
-        address: http://prometheus:9090
+        address: http://prometheus.default.svc.cluster.local:9090
         query: |
           (sum(rate(lab_requests_total{job="canary",status="500"}[30s])) or vector(0))
           / sum(rate(lab_requests_total{job="canary"}[30s]))
@@ -20,6 +20,6 @@ spec:
     successCondition: len(result) == 1 && result[0] < 0.5
     provider:
       prometheus:
-        address: http://prometheus:9090
+        address: http://prometheus.default.svc.cluster.local:9090
         query: |
           histogram_quantile(0.99, sum by (le) (rate(lab_latency_seconds_bucket{job="canary"}[30s])))
