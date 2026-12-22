@@ -1,0 +1,55 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Rollout
+metadata:
+  name: myapp
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: myapp
+  template:
+    metadata:
+      labels:
+        app: myapp
+      annotations:
+        prometheus.io/scrape: "true"
+    spec:
+      containers:
+      - name: app
+        image: lab13:local
+        imagePullPolicy: Never
+        env:
+        - name: VERSION
+          value: v1
+        ports:
+        - containerPort: 8080
+        readinessProbe:
+          httpGet:
+            path: /health
+            port: 8080
+  strategy:
+    canary:
+      stableService: myapp-stable
+      canaryService: myapp-canary
+      trafficRouting:
+        nginx:
+          stableIngress: myapp
+          additionalIngressAnnotations:
+            canary-by-header: X-Canary
+      steps:
+      - setWeight: 10
+      - pause: {duration: 45s}
+      - analysis:
+          templates: [{templateName: quality}]
+      - setWeight: 25
+      - pause: {duration: 45s}
+      - analysis:
+          templates: [{templateName: quality}]
+      - setWeight: 50
+      - pause: {duration: 45s}
+      - analysis:
+          templates: [{templateName: quality}]
+      - setWeight: 100
+      - pause: {duration: 30s}
+      - analysis:
+          templates: [{templateName: quality}]

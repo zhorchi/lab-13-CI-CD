@@ -1,0 +1,15 @@
+name: Canary delivery
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        type: choice
+        options: [v2, bad]
+        default: v2
+jobs:
+  release:
+    runs-on: [self-hosted, Windows]
+    steps:
+    - uses: actions/checkout@v4
+    - shell: powershell
+      run: ./scripts/release.ps1 -Version '${{ inputs.version }}'
